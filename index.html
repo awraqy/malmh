@@ -84,9 +84,9 @@ section>h2{color:var(--p);font-size:30px;border-bottom:3px solid var(--p2);paddi
   <button class="dot" data-t="sand" style="background:#85662f" aria-label="ذهبي رملي"></button>
   <button id="gallery" class="main">🎨 التصاميم</button><label class="pick" hidden>الثيم <select id="decor"><option value="moe">وزاري</option><option value="curve">منحنيات</option><option value="ribbon">شريط جانبي</option><option value="geo">هندسي</option><option value="floral">زهور</option><option value="formal">رسمي</option><option value="heritage">تراثي</option><option value="kids">طفولي</option><option value="waves">أمواج</option><option value="plain">بسيط</option></select></label>
   <span class="sp"></span>
-  <button id="lock">🔒 خروج</button>
+  <button id="savePage" title="تنزيل الصفحة مع بياناتك إلى جهازك">💾 حفظ الصفحة في جهازي</button><button id="lock">🔒 خروج</button>
   <button id="present">وضع العرض</button>
-  <button id="print" class="main">حفظ PDF</button>
+  <button id="print" class="main">🖨️ حفظ وطباعة PDF</button>
  </div>
  <nav><a href="#cover">الغلاف</a><a href="#toc">الفهرس</a><a href="#howto">التعليمات</a><a href="#dash">لوحة الإنجاز</a><a href="#intro">المقدمة</a><a href="#goals">الأهداف</a><a href="#vision">الرؤية والرسالة</a><a href="#info">البيانات</a><a href="#awards">الشهادات</a><a href="#courses">الدورات</a><a href="#items">بنود الأداء</a><a href="#photos">صور إضافية</a><a href="#end">الخاتمة</a></nav>
 </header>
@@ -143,7 +143,7 @@ section>h2{color:var(--p);font-size:30px;border-bottom:3px solid var(--p2);paddi
   <h3>٥. التوقيع</h3>
   <p>في آخر الخاتمة اضغطي «التوقيع بالإصبع أو الفأرة»، ووقّعي داخل المربع، ثم «اعتماد التوقيع»، واكتبي التاريخ.</p>
   <h3>٦. العرض والطباعة</h3>
-  <ul><li>«وضع العرض»: يُظهر البنود الموثقة فقط ويخفي أزرار التعديل.</li><li>«حفظ PDF»: اختاري «حفظ بتنسيق PDF» من نافذة الطباعة، وفعّلي «رسومات الخلفية» لتظهر الألوان.</li></ul>
+  <ul><li>«وضع العرض»: يُظهر البنود الموثقة فقط ويخفي أزرار التعديل.</li><li>«حفظ وطباعة PDF»: ينشئ الملف ويحفظه في جهازك ويفتحه في تبويب جديد لتطبعيه، وروابط «فتح الشواهد» فيه تعمل بالضغط.</li></ul>
   <h3>٧. المحافظة على بياناتك</h3>
   <ul><li>بياناتك محفوظة في متصفح جهازك فقط، ولا تظهر لمن يفتح الرابط من جهاز آخر.</li><li>اضغطي «تنزيل نسخة احتياطية» في آخر الصفحة بعد كل تحديث.</li><li>للانتقال إلى جهاز آخر: افتحي الرابط فيه، ثم أنشئي ملفك واضغطي «استعادة من نسخة»، واكتبي كلمة المرور التي أُخذت بها النسخة.</li><li>لا تضغطي «مسح كل بياناتي» إلا بعد أخذ نسخة.</li></ul>
  </details>
@@ -287,7 +287,7 @@ footer{text-align:center;color:var(--mute);padding:10px 0 30px;font-size:18px}
 <section id="backup" class="edit">
  <h2>حفظ ملفي ونقله</h2>
  <p>بياناتك تُحفظ تلقائيًا في هذا المتصفح فقط. خذي نسخة احتياطية قبل مسح بيانات المتصفح أو الانتقال إلى جهاز آخر.</p>
- <div class="keep"><button class="main" id="save">تنزيل نسخة احتياطية</button><label class="btn">استعادة من نسخة<input type="file" id="restore" accept=".json" hidden></label><button id="wipe">مسح كل بياناتي</button></div>
+ <div class="keep"><button class="main" id="save">تنزيل نسخة احتياطية</button><button class="main" id="savePage2">💾 حفظ الصفحة في جهازي</button><label class="btn">استعادة من نسخة<input type="file" id="restore" accept=".json" hidden></label><button id="wipe">مسح كل بياناتي</button></div>
 </section>
 <footer>منصة أوراق التعليمية · جميع الحقوق محفوظة</footer>
 </main>
@@ -322,6 +322,8 @@ body.present input::placeholder,body.present textarea::placeholder{color:transpa
 <dialog id="dlg"><div id="dlgBody"></div><div class="keep" id="dlgBtns" style="margin-top:12px;justify-content:center"></div></dialog>
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const ITEMS=[
 ['أداء الواجبات الوظيفية',10],
@@ -518,7 +520,7 @@ let wasHidden=[];
 addEventListener('beforeprint',()=>{wasHidden=$$('.item').map(d=>d.hidden);$$('.item').forEach(d=>d.hidden=false)});
 addEventListener('afterprint',()=>$$('.item').forEach((d,i)=>d.hidden=!!wasHidden[i]));
 const previewNote=()=>toast('هذه معاينة. الحفظ PDF وتنزيل النسخة يعملان بعد رفع الملف على رابطك.');
-$('#print').onclick=()=>framed?previewNote():printBook();
+$('#print').onclick=()=>framed?previewNote():pdfBook();
 const allFiles=st=>[...Object.values(st.ev||{}).flat(),...(st.awards||[]).flatMap(r=>r.files||[]),...(st.courses||[]).flatMap(r=>r.files||[]),...(st.photos||[])].filter(a=>a.id);
 $('#save').onclick=async()=>{
  if(framed)return previewNote();
@@ -528,6 +530,35 @@ $('#save').onclick=async()=>{
  const u=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,v:2,salt:U.salt,payload})],{type:'application/json'}));
  el('a',{href:u,download:'نسخة-ملف-الإنجاز.json'}).click();
 };
+async function pageSource(){
+ try{const r=await fetch(location.href.split('#')[0],{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('id="gateForm"'))return t}}catch(e){}
+ const c=document.documentElement.cloneNode(true);
+ c.querySelector('#book')?.replaceChildren();c.querySelector('#seed')?.remove();
+ const b=c.querySelector('body');b.className='locked';b.removeAttribute('style');b.removeAttribute('data-theme');
+ ['#infoGrid','#tiles','#itemList','#awardList','#courseList','#photoList'].forEach(q=>c.querySelector(q)?.replaceChildren());
+ c.querySelector('#toast')?.replaceChildren();
+ return '<!DOCTYPE html>\n'+c.outerHTML;
+}
+async function savePage(){
+ if(framed)return previewNote();
+ toast('جارٍ تجهيز الصفحة…');
+ try{
+  await queue;
+  const files={};
+  for(const a of allFiles(S)){const b=await getFile(a.id);if(b)files[a.id]={type:b.type,data:b64(await b.arrayBuffer())}}
+  const payload=await sealText(K,JSON.stringify({S,files}));
+  const seed=JSON.stringify({app:KEY,v:2,salt:U.salt,payload}).replace(/</g,'\\u003c');
+  const CS='<'+'/script>';let src=await pageSource();
+  const OP='<scr'+'ipt id="seed"',i0=src.indexOf(OP);if(i0>=0){const i1=src.indexOf(CS,i0);src=src.slice(0,i0)+src.slice(i1+CS.length)}
+  const tag=OP+' type="application/json">'+seed+CS+'\n',e=src.lastIndexOf('</body>');
+  src=src.slice(0,e)+tag+src.slice(e);
+  const u=URL.createObjectURL(new Blob([src],{type:'text/html'}));
+  const a=el('a',{href:u,download:'ملف-إنجاز-معلمة-رياض-الأطفال.html'});document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+  toast('تم حفظ الصفحة. افتحي الملف من جهازك وادخلي بنفس الاسم وكلمة المرور.');
+ }catch(e){console.error(e);toast('تعذر حفظ الصفحة')}
+}
+$('#savePage').onclick=$('#savePage2').onclick=savePage;
 $('#restore').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  let d;try{d=JSON.parse(await f.text());if(d.app!==KEY||d.v!==2)throw 0}catch(x){toast('هذا الملف ليس نسخة من ملف الإنجاز');return}
@@ -558,12 +589,15 @@ function enter(){
  document.body.classList.remove('locked');scrollTo(0,0);
  start();
 }
-let creating=false;
+let creating=false,seedData=null;
+
 const hasLegacy=()=>{try{return !!localStorage.getItem(KEY)}catch(e){return false}};
 function mode(c){creating=c;$('#uPass2').hidden=!c;$('#uPass2').required=c;$('#legacyRow').hidden=!(c&&hasLegacy());$('#gateErr').textContent='';
  $('#gateTitle').textContent=c?'إنشاء ملف جديد':'الدخول إلى ملفي';$('#gateGo').textContent=c?'إنشاء ملفي':'دخول';$('#gateSwitch').textContent=c?'لديّ ملف، أريد الدخول':'مستفيدة جديدة؟ أنشئي ملفك'}
 $('#gateSwitch').onclick=()=>mode(!creating);
-mode(!users().length);
+mode(!users().length&&!seedData);
+addEventListener('DOMContentLoaded',()=>{try{const e0=document.getElementById('seed');if(e0&&e0.textContent.trim())seedData=JSON.parse(e0.textContent)}catch(e){}
+ if(seedData&&!users().length){mode(false);$('#gateTitle').textContent='نسخة محفوظة: ادخلي باسمك وكلمة مرورك'}});
 $('#gateForm').onsubmit=async e=>{
  e.preventDefault();
  const err=m=>{$('#gateErr').textContent=m;$('#gateGo').disabled=false};
@@ -572,7 +606,14 @@ $('#gateForm').onsubmit=async e=>{
  $('#gateGo').disabled=true;$('#gateErr').textContent='';
  try{
   const nh=b64(await crypto.subtle.digest('SHA-256',enc.encode(name))),found=users().find(x=>x.h===nh);
-  if(creating){
+  if(!creating&&!found&&seedData&&!users().length){
+   if(!name)return err('اكتبي اسم المستخدمة');
+   try{const k=await deriveKey(pass,seedData.salt),c=JSON.parse(await openText(k,seedData.payload));
+    U={h:nh,id:uid(),salt:seedData.salt};K=k;await openDB;
+    for(const [id,x] of Object.entries(c.files||{}))await putFile(id,new Blob([unb64(x.data)],{type:x.type}));
+    S=c.S;localStorage.setItem(dataKey(),await sealText(K,JSON.stringify(S)));localStorage.setItem(USERS,JSON.stringify([...users(),U]));
+   }catch(x){return err('كلمة المرور غير صحيحة أو النسخة تالفة')}
+  }else if(creating){
    if(!name)return err('اكتبي اسم المستخدمة');
    if(found)return err('هذا الاسم مستخدم في هذا الجهاز، اختاري اسمًا آخر');
    if(pass.length<6)return err('كلمة المرور ٦ خانات على الأقل');
@@ -668,6 +709,9 @@ body #cover .fields{max-width:420px;width:100%;display:grid;gap:8px}
 .cv .who{width:150mm;display:grid;gap:3mm;font-size:17pt}
 .cv .who div{border:1.5px solid #9fd0c4;border-radius:4mm;padding:2mm}
 .cv .who b{color:#2f8793}
+a.mail{display:block;text-decoration:none;color:inherit}
+.row-item .t a.open{display:inline-block;margin-top:1.5mm;font-size:14pt;font-weight:700;color:#fff;background:var(--p);border-radius:20mm;padding:.8mm 6mm;text-decoration:none}
+.row-item .t small.raw{direction:ltr;font-size:8pt;color:var(--mute);overflow-wrap:anywhere;margin-top:1mm}
 /* زخرفة الصفحات حسب الثيم */
 @media print{
  @page{size:A4;margin:0}
@@ -726,8 +770,8 @@ function buildBook(){
  [5,5,5,4].forEach(n=>{
   const rows=ITEMS.slice(at,at+n).map(([t],k)=>{const i=at+k,url=S.drive[i],src=url&&qrData(url);itemPage[i]=pages.length+1;
    return el('div',{className:'row-item'},text('div',String(i+1),'n'),
-    el('div',{className:'t'},t,el('small',null,'الوزن النسبي '+weight(i)+'%'),el('small',null,url?el('a',{href:url,textContent:'📂 فتح الشواهد'}):'لم يُرفق الرابط بعد')),
-    el('div',{className:'mail'},el('div',{className:'paper'},src?el('img',{src}):url?'رابط مرفق':''),text('div',src?'SCAN ME':'','flap')))});
+    el('div',{className:'t'},t,el('small',null,'الوزن النسبي '+weight(i)+'%'),url?el('a',{href:url,className:'open',textContent:'📂 فتح الشواهد'}):el('small',null,'لم يُرفق الرابط بعد'),url?el('small',{className:'raw'},url):null),
+    el(url?'a':'div',Object.assign({className:'mail'},url?{href:url}:{}),el('div',{className:'paper'},src?el('img',{src}):url?'رابط مرفق':''),text('div',src?'SCAN ME':'','flap')))});
   page('بنود الأداء الوظيفي',rows,null,17);at+=n;
  });
  gallery('شواهد مصورة إضافية',pics(S.photos||[],a=>a.caption),'شواهد مصورة إضافية');
@@ -753,6 +797,43 @@ async function printBook(){
  $('#toast').textContent='';window.print();
 }
 addEventListener('beforeprint',buildBook);
+/* PDF مبني داخل الصفحة: الروابط تُضاف كمناطق ضغط صريحة فتعمل في كل عارض */
+async function pdfBook(){
+ if(!window.PDFLib||!window.html2canvas){toast('تعذر تحميل أداة PDF، سيُستخدم حفظ الطباعة');return printBook()}
+ const win=window.open('','_blank');
+ if(win)try{win.document.title='جارٍ إنشاء الملف…';win.document.body.textContent='جارٍ إنشاء الملف، لحظات…'}catch(e){}
+ toast('جارٍ إنشاء PDF، قد يستغرق دقيقة…');
+ const book=$('#book'),old=book.getAttribute('style');
+ try{
+  await prepareBook();buildBook();
+  await Promise.all([...book.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  book.style.cssText='position:fixed;left:-99999px;top:0;width:210mm;height:auto;overflow:visible';
+  const {PDFDocument,PDFString}=window.PDFLib,doc=await PDFDocument.create(),W=595.28,H=841.89;
+  const pages=[...book.querySelectorAll('.pg')];
+  for(let i=0;i<pages.length;i++){
+   const p=pages[i];
+   const c=await html2canvas(p,{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true});
+   const img=await doc.embedJpg(unb64(c.toDataURL('image/jpeg',.9).split(',')[1]));
+   const pg=doc.addPage([W,H]);pg.drawImage(img,{x:0,y:0,width:W,height:H});
+   const r=p.getBoundingClientRect(),kx=W/r.width,ky=H/r.height,refs=[];
+   p.querySelectorAll('a[href]').forEach(a=>{
+    const b=a.getBoundingClientRect();if(!b.width||!b.height||!/^https?:/i.test(a.href))return;
+    const x1=(b.left-r.left)*kx,x2=(b.right-r.left)*kx,y2=H-(b.top-r.top)*ky,y1=H-(b.bottom-r.top)*ky;
+    refs.push(doc.context.register(doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[x1,y1,x2,y2],Border:[0,0,0],F:4,A:{Type:'Action',S:'URI',URI:PDFString.of(a.href)}})));
+   });
+   if(refs.length)pg.node.set(window.PDFLib.PDFName.of('Annots'),doc.context.obj(refs));
+   $('#toast').textContent='جارٍ إنشاء PDF… '+(i+1)+'/'+pages.length;
+  }
+  doc.setTitle('ملف إنجاز معلمة رياض الأطفال');
+  const blob=new Blob([await doc.save()],{type:'application/pdf'}),u=URL.createObjectURL(blob);
+  const a=el('a',{href:u,download:'ملف-إنجاز-معلمة-رياض-الأطفال.pdf'});document.body.append(a);a.click();a.remove();
+  if(win)win.location.href=u;
+  toast('تم حفظ الملف، وفُتح في تبويب جديد لطباعته');
+  setTimeout(()=>URL.revokeObjectURL(u),600000);
+ }catch(e){console.error(e);if(win)win.close();toast('تعذر إنشاء PDF، حاولي مرة أخرى')}
+ finally{if(old==null)book.removeAttribute('style');else book.setAttribute('style',old)}
+}
 </script>
 <style>
 body{background-attachment:fixed}
