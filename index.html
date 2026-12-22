@@ -871,7 +871,7 @@ const DESIGNS=[['moe','هوية الوزارة'],['curve','انسيابي'],['ri
 /* تصميم جرافيكي: ترويسة وتذييل وغلاف، مرسومة بوحدة المليمتر */
 function artFor(d,p,p2){
  const deep='#'+[1,3,5].map(i=>Math.round(parseInt(p.slice(i,i+2),16)*.55).toString(16).padStart(2,'0')).join(''),gold='#c9a54e';
- const svg=(vb,body,par)=>'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${vb}' preserveAspectRatio='${par||'none'}'><defs><linearGradient id='g' x1='1' x2='0' y1='0' y2='0'><stop stop-color='${deep}'/><stop offset='.55' stop-color='${p}'/><stop offset='1' stop-color='${p2}'/></linearGradient></defs>${body}</svg>`)+'")';
+ const svg=(vb,body,par)=>{const [,,vw,vh]=vb.split(' ').map(Number);return 'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${vw*5}' height='${vh*5}' viewBox='${vb}' preserveAspectRatio='${par||'none'}'><defs><linearGradient id='g' x1='1' x2='0' y1='0' y2='0'><stop stop-color='${deep}'/><stop offset='.55' stop-color='${p}'/><stop offset='1' stop-color='${p2}'/></linearGradient></defs>${body}</svg>`)+'")'};
  const line=(path,c,w,o)=>`<path d='${path}' fill='none' stroke='${c}' stroke-width='${w}' opacity='${o||1}'/>`;
  const fill=(path,c,o)=>`<path d='${path}' fill='${c}' opacity='${o||1}'/>`;
  /* حافة الترويسة السفلية لكل تصميم (من اليمين إلى اليسار) */
